@@ -2,17 +2,24 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "outputDirectory": "frontend",
-  "buildCommand": "cp Viraj_Chikhale.pdf frontend/",
+  "buildCommand": "mkdir -p frontend/files && cp Viraj_Chikhale.pdf frontend/files/",
   "functions": {
     "api/**/*.ts": { "maxDuration": 60, "includeFiles": "content/**" }
   },
   "redirects": [
+    {
+      "source": "/Viraj_Chikhale.pdf",
+      "has": [{ "type": "header", "key": "accept", "value": ".*text/html.*" }],
+      "destination": "/?download=resume",
+      "permanent": false
+    },
     { "source": "/recruiter.html", "destination": "/readme.html", "permanent": true },
     { "source": "/recruiter", "destination": "/readme.html", "permanent": true }
   ],
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
-    { "source": "/readme", "destination": "/readme.html" }
+    { "source": "/readme", "destination": "/readme.html" },
+    { "source": "/Viraj_Chikhale.pdf", "destination": "/files/Viraj_Chikhale.pdf" }
   ],
   "headers": [
     {
@@ -26,7 +33,7 @@
       ]
     },
     {
-      "source": "/Viraj_Chikhale.pdf",
+      "source": "/(Viraj_Chikhale.pdf|files/Viraj_Chikhale.pdf)",
       "headers": [{ "key": "Content-Disposition", "value": "attachment; filename=\"Viraj_Chikhale.pdf\"" }]
     },
     {

@@ -416,6 +416,8 @@ function initOS(){
   drawChat(document.getElementById('ic6'));
   drawFlow(document.getElementById('ic7'));
   drawActivity(document.getElementById('ic8'));
+  const resumeBtn = document.getElementById('mb-resume');   // menu-bar button beside READ ME: follows CONFIG.resumeUrl
+  if(CONFIG.resumeUrl) resumeBtn.href = CONFIG.resumeUrl; else resumeBtn.hidden = true;
   const resumeIcon = document.getElementById('ic9');
   if(CONFIG.resumeUrl) drawResume(resumeIcon); else resumeIcon.parentElement.hidden = true;
   // Dock icons
@@ -862,6 +864,16 @@ function openResume(){
   document.body.appendChild(a); a.click(); a.remove();
   return true;
 }
+
+// /?download=resume: where the shareable /Viraj_Chikhale.pdf link sends a browser. Start the download, then tidy the
+// URL so a reload doesn't download again.
+(function(){
+  const q = new URLSearchParams(location.search);
+  if(q.get('download') !== 'resume') return;
+  const rest = location.search.slice(1).split('&').filter(p=>p.split('=')[0] !== 'download').join('&');   // keeps ?skipboot as written
+  history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+  if(CONFIG.resumeUrl) openResume();
+})();
 
 function handleSend(){
   const fromEl = document.querySelector('#win-contact input[type="email"]');

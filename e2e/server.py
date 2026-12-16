@@ -78,7 +78,7 @@ async def test_page(page: str = "ui", d: float = 60, nostorage: int = 0):
     return HTMLResponse(html)
 
 
-@app.get("/Viraj_Chikhale.pdf", include_in_schema=False)
+@app.get("/files/Viraj_Chikhale.pdf", include_in_schema=False)
 def resume():  # the PDF lives at the repo root, outside the frontend folder
     return FileResponse(ROOT / "Viraj_Chikhale.pdf", filename="Viraj_Chikhale.pdf")  # attachment: download, not view
 

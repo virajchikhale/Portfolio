@@ -12,4 +12,4 @@ node_modules/
 .vercel/
 *.tsbuildinfo
 # copied in at build time from the repo root (vercel.json buildCommand)
-frontend/Viraj_Chikhale.pdf
+frontend/files/

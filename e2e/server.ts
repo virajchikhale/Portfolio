@@ -103,7 +103,7 @@ createServer(async (req, res) => {
     }
 
     // the resume lives at the repo root, outside frontend/ (production copies it in at build time)
-    if (url.pathname === "/Viraj_Chikhale.pdf") {
+    if (url.pathname === "/files/Viraj_Chikhale.pdf") {
       return void res
         .writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="Viraj_Chikhale.pdf"' })
         .end(readFileSync(join(ROOT, "Viraj_Chikhale.pdf")));
