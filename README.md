@@ -3,6 +3,8 @@
 A retro Mac OS 1984 desktop (frontend) backed by a real AI service (FastAPI + Gemini, or any OpenAI-compatible API such as Groq or Ollama) that answers
 questions about me, grounded in a profile and a set of **skills**.
 
+**📄 [Download my resume (PDF)](Viraj_Chikhale.pdf)**
+
 > `main` = static GitHub Pages site. `ai-fullstack` = this full-stack version.
 
 > **Branch `vercel-typescript`: deploy on Vercel.** The backend has been ported from Python/FastAPI to TypeScript

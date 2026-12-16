@@ -28,11 +28,12 @@ const CONFIG = {
   },
 
   /* ── Optional integrations (all work on static hosting) ──────
-     resumeUrl       : e.g. 'assets/Viraj_Chikhale_Resume.pdf' (put the PDF in the repo)
+     resumeUrl       : the resume PDF, served from the site root. The file lives at the repo root (Viraj_Chikhale.pdf);
+                       the Docker image and the Vercel build copy it in. '' hides every resume button.
      contactEndpoint : e.g. a Formspree / Web3Forms URL. Empty = fall back to mailto:
      proxyUrl        : CORS proxy used by the IE window, e.g. your own Cloudflare Worker URL + '?url='
   ─────────────────────────────────────────────────────────── */
-  resumeUrl: '',
+  resumeUrl: 'Viraj_Chikhale.pdf',
   /* Backend for VC\u00B7AI chat. '' = same origin (Docker/nginx proxies /api).
      On a static host (GitHub Pages) set the full URL of your deployed API, e.g. 'https://api.example.com'.
      If unreachable, the chat degrades to an "offline" message. */

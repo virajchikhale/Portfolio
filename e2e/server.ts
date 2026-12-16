@@ -102,6 +102,13 @@ createServer(async (req, res) => {
       return await sendWeb(res, await fn(new Request(url, { method, headers, body: body ? new Uint8Array(body) : undefined })));
     }
 
+    // the resume lives at the repo root, outside frontend/ (production copies it in at build time)
+    if (url.pathname === "/Viraj_Chikhale.pdf") {
+      return void res
+        .writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="Viraj_Chikhale.pdf"' })
+        .end(readFileSync(join(ROOT, "Viraj_Chikhale.pdf")));
+    }
+
     // static frontend (no directory traversal)
     const rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
     const file = resolve(ROOT, "frontend", rel);
