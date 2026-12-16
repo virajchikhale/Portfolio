@@ -29,7 +29,7 @@ const CONFIG = {
 
   /* ── Optional integrations (all work on static hosting) ──────
      resumeUrl       : the resume PDF, served from the site root. The file lives at the repo root (Viraj_Chikhale.pdf);
-                       the Docker image copies it in. '' hides every resume button.
+                       the Docker image and the Vercel build copy it in. '' hides every resume button.
      contactEndpoint : e.g. a Formspree / Web3Forms URL. Empty = fall back to mailto:
      proxyUrl        : CORS proxy used by the IE window, e.g. your own Cloudflare Worker URL + '?url='
   ─────────────────────────────────────────────────────────── */

@@ -7,6 +7,11 @@ questions about me, grounded in a profile and a set of **skills**.
 
 > `main` = static GitHub Pages site. `ai-fullstack` = this full-stack version.
 
+> **Branch `vercel-typescript`: deploy on Vercel.** The backend has been ported from Python/FastAPI to TypeScript
+> Vercel Functions (`api/`, `lib/`), serving the same `/api/chat` (SSE), `/api/health`, `/api/stats` and `/mcp` contract,
+> so the frontend is unchanged. No database, no Docker, no server to run: see [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md).
+> The sections below still describe the Python backend (`backend/`) that this branch replaces.
+
 ## Run
 ```bash
 cp .env.example .env            # add GEMINI_API_KEY (or LLM_PROVIDER=openai + LLM_BASE_URL/LLM_API_KEY for Groq/Ollama; LLM_PROVIDER=fake runs keyless)
@@ -208,6 +213,28 @@ browser tab never delays a chat answer, and closing the monitor releases any hel
 * The UI uses no emoji: labels are plain words, status marks are drawn with CSS, icons are pixel art. A test scans every
   window, label and tooltip for pictographs.
 * Blocked site data (some browsers) cannot stop the OS from booting.
+* **Saved chat (this browser only).** The chat window keeps the conversation in `localStorage` so a refresh does not lose it:
+  no login, and nothing is stored on the server (the backend still keeps no questions or answers). It expires 24 h after the
+  last message (sliding) and never lives longer than 7 days; it holds at most 30 messages; **NEW CHAT** forgets it at once.
+  What is read back is treated as untrusted (validated, size-capped, shown with `textContent`), and the server screens
+  replayed history like live input. Failed or blocked turns are never saved, and with storage blocked the chat simply works
+  without saving. The model still receives only the last 6 turns.
+* **Page actions: the chat can do things, but only the visitor decides.** `frontend/actions.js` holds a fixed registry of
+  13 actions (dark/light theme, open About / Skills / Experience / Projects / Terminal / Contact / Flow / Activity, the tour,
+  new chat, and the Read Me). There are no arguments, no external links and nothing that sends data; unknown ids do nothing.
+  * A command the visitor **types on its own** ("dark mode", "open projects", "turn off dark mode") runs at once in the browser:
+    no server call, no model call, nothing saved. Only a short message that is *nothing but* a command matches, so
+    "what is his dark mode experience?" still goes to the model.
+  * Anything else is a **button**: after an answer the page offers one from what the *visitor* asked ("give me a quick summary"
+    offers the Read Me), and in agent mode the model can offer one through the `suggest_action` tool. A model can only propose:
+    its tool sends ids, the page draws the button with its own wording, and the click is the consent. The Read Me, which leaves
+    the desktop, always needs that click (or a typed "yes").
+  * A typed "yes" answers the offer currently on screen, for the next message only. Offers are not saved with the chat.
+  * `suggest_action` is agent-only (pipeline mode has no tools) and is neither listed nor callable over MCP. The server-side
+    allowlist is `lib/actions.ts`; a test keeps it identical to the page's registry. Tool calls show in the Flow Monitor as
+    OFFER ACTION.
+* **Sources shown under an answer are only the ones it cites** (`[1]`, `[2]`): retrieval runs for every question, so a
+  greeting would otherwise list sources it never used.
 
 ## Troubleshooting retrieval (RAG)
 Symptoms: the bot says "I don't have details about his experience", answers show no **Sources** line, or the Flow Monitor
@@ -264,7 +291,7 @@ The backend is never published to the host; only nginx is. The API key exists on
 
 ## Configuration (all env vars — see `.env.example`)
 `LLM_PROVIDER` (`gemini` | `openai` | `fake`), `LLM_MODEL`, `GEMINI_API_KEY`, `LLM_BASE_URL` / `LLM_API_KEY` (OpenAI-compatible providers), token/rate/budget limits, `CORS_ORIGINS`, `ENVIRONMENT`.
-The `openai` provider (`backend/app/llm/openai_compat.py`) covers Groq, Ollama and other OpenAI-compatible endpoints. A recruiter-oriented view is served at `/recruiter.html`. On a first visit the desktop asks which of the two to open and, for the desktop, gives a five-step guided tour (`frontend/tour.js`; replay it from HELP > Take the Tour, force the chooser with `?welcome`, skip everything with `?open=none`). Add a provider by implementing `LLMClient` in `backend/app/llm/` and registering it in `factory.py`.
+The `openai` provider (`backend/app/llm/openai_compat.py`) covers Groq, Ollama and other OpenAI-compatible endpoints. A plain one-page version ("Read Me") is served at `/readme.html`; the old `/recruiter.html` address redirects there. On a first visit the desktop asks which of the two to open and, for the desktop, gives a five-step guided tour (`frontend/tour.js`; replay it from HELP > Take the Tour, force the chooser with `?welcome`, skip everything with `?open=none`). Add a provider by implementing `LLMClient` in `backend/app/llm/` and registering it in `factory.py`.
 
 ## Security model
 | Threat | Mitigation |
