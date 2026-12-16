@@ -251,6 +251,16 @@ function drawMail(canvas){
     c.beginPath();c.moveTo(pad,top);c.lineTo(w/2,h*0.56);c.lineTo(w-pad,top);c.stroke();
   });
 }
+function drawDoc(canvas){
+  px(canvas,(c,w,h)=>{
+    c.strokeStyle='#000';c.lineWidth=1.5;
+    const l=w*0.2,r=w*0.8,t=h*0.08,b=h*0.92,f=w*0.2;   // page with a folded top-right corner
+    c.beginPath();c.moveTo(l,t);c.lineTo(r-f,t);c.lineTo(r,t+f);c.lineTo(r,b);c.lineTo(l,b);c.closePath();c.stroke();
+    c.beginPath();c.moveTo(r-f,t);c.lineTo(r-f,t+f);c.lineTo(r,t+f);c.stroke();
+    c.fillStyle='#000';
+    [0.42,0.54,0.66,0.78].forEach((y,i)=>c.fillRect(l+w*0.1,h*y,(i===3?0.3:0.4)*w,1.5));
+  });
+}
 function drawIE(canvas){
   px(canvas,(c,w,h)=>{
     // Globe outline
@@ -397,6 +407,8 @@ function initOS(){
   drawChat(document.getElementById('ic6'));
   drawFlow(document.getElementById('ic7'));
   drawActivity(document.getElementById('ic8'));
+  const resumeIcon = document.getElementById('ic9');
+  if(CONFIG.resumeUrl) drawDoc(resumeIcon); else resumeIcon.parentElement.hidden = true;
   // Dock icons
   drawPerson(document.getElementById('dk0'));
   drawStar(document.getElementById('dk1'));
@@ -809,7 +821,10 @@ function setTheme(mode){
 function openResume(){
   const url = CONFIG.resumeUrl;
   if(!url){ showAlert('Resume coming soon.'); return false; }
-  window.open(url, '_blank', 'noopener');
+  const a = document.createElement('a');   // download rather than open a viewer tab
+  a.href = url;
+  a.download = url.split('/').pop();
+  document.body.appendChild(a); a.click(); a.remove();
   return true;
 }
 

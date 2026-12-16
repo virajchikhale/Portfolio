@@ -15,7 +15,7 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +76,11 @@ async def test_page(page: str = "ui", d: float = 60, nostorage: int = 0):
     html = html.replace("</head>", head + "</head>", 1)
     html = html.replace("</body>", f"<script>{script}</script><script src='/slow.js?d={d}'></script></body>", 1)
     return HTMLResponse(html)
+
+
+@app.get("/Viraj_Chikhale.pdf", include_in_schema=False)
+def resume():  # the PDF lives at the repo root, outside the frontend folder
+    return FileResponse(ROOT / "Viraj_Chikhale.pdf", filename="Viraj_Chikhale.pdf")  # attachment: download, not view
 
 
 app.mount("/", StaticFiles(directory=str(ROOT / "frontend"), html=True), name="frontend")

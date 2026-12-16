@@ -36,7 +36,10 @@ services:
     expose: ["8000"]
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      additional_contexts:
+        repo: .               # lets the Dockerfile copy the root-level Viraj_Chikhale.pdf
     restart: unless-stopped
     depends_on: [backend]
     ports: ["8080:8080"]
